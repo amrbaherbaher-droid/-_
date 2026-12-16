@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محكمة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0f0c0a;
+      --card-bg: #1a1411;
+      --wood-accent: #2c1e16;
+      --gold: #d4af37;
+      --gold-light: #f3d46b;
+      --gold-dark: #9e7e1b;
+      --text-main: #f5efe6;
+      --text-muted: #b0a496;
+      --danger: #d9383a;
+      --success: #2ea043;
+      --border-gold: rgba(212, 175, 55, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #231812 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 15px 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .header .gavel-icon {
+      font-size: 46px;
+      display: inline-block;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 4px 10px rgba(212, 175, 55, 0.4));
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Judge Badge */
+    .judge-banner {
+      background: linear-gradient(135deg, #2a1d15, #18110d);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    .judge-avatar {
+      font-size: 34px;
+      background: rgba(212, 175, 55, 0.15);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .judge-info h3 {
+      font-size: 15px;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .judge-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+      margin-bottom: 20px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: #120e0b;
+      border: 1px solid #3a2b20;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 95px;
+    }
+
+    .char-count {
+      text-align: left;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Quick Examples */
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .example-chip {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--gold-light);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .example-chip:hover {
+      background: rgba(212, 175, 55, 0.25);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #16100b;
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.45);
+    }
+
+    .btn-bribe {
+      background: linear-gradient(135deg, #2b2112, #1b140b);
+      border: 1px dashed var(--gold);
+      color: var(--gold-light);
+      font-size: 13px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+
+    .btn-bribe:hover {
+      background: rgba(212, 175, 55, 0.15);
+    }
+
+    .btn-bribe.used {
+      border-style: solid;
+      border-color: var(--success);
+      color: #6ee787;
+      cursor: default;
+    }
+
+    .btn-whatsapp {
+      background: #25D366;
+      color: #0b1a10;
+    }
+
+    .btn-secondary {
+      background: #292019;
+      color: var(--text-main);
+      border: 1px solid #443428;
+    }
+
+    /* Link Box */
+    .link-box {
+      background: #100c09;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--gold-light);
+      word-break: break-all;
+      margin: 14px 0;
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* Plaintiff Claim Box */
+    .claim-box {
+      background: #120d0a;
+      border-right: 4px solid var(--gold);
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .claim-box .tag {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .claim-box p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #eae0d5;
+    }
+
+    /* Verdict Certificate */
+    .verdict-paper {
+      background: linear-gradient(180deg, #1f1712 0%, #140f0c 100%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 22px 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+
+    .verdict-header {
+      text-align: center;
+      border-bottom: 1px dashed var(--border-gold);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .verdict-header h2 {
+      font-size: 20px;
+      color: var(--gold-light);
+      font-weight: 900;
+    }
+
+    .verdict-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .winner-banner {
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .winner-banner .label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .winner-banner .name {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold-light);
+      margin-top: 2px;
+    }
+
+    /* Percentage Bar */
+    .ratio-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .ratio-bar {
+      width: 100%;
+      height: 14px;
+      background: #3a2b20;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 18px;
+    }
+
+    .ratio-p1 {
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      height: 100%;
+      transition: width 0.8s ease;
+    }
+
+    .ratio-p2 {
+      background: #7c5c43;
+      height: 100%;
+      transition: width 0.8s ease;
+    }
+
+    .verdict-section {
+      margin-bottom: 14px;
+    }
+
+    .verdict-section h4 {
+      font-size: 14px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .verdict-section p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #f0e6d8;
+    }
+
+    .punishment-box {
+      background: rgba(217, 56, 58, 0.12);
+      border: 1px solid rgba(217, 56, 58, 0.4);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .punishment-box h4 {
+      color: #ff7b7d;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    /* Official Red Stamp */
+    .stamp {
+      margin: 18px auto 4px;
+      width: fit-content;
+      border: 3px solid var(--danger);
+      color: var(--danger);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      border-radius: 8px;
+      transform: rotate(-4deg);
+      opacity: 0.9;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* Footer */
+    .footer-credit {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(212, 175, 55, 0.18);
+    }
+
+    /* Modal for Ad Simulation & Gavel */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .ad-slot {
+      margin: 12px 0;
+      min-height: 60px;
+      background: #120e0b;
+      border: 1px dashed rgba(212, 175, 55, 0.35);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .ad-timer {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--gold-light);
+      margin: 15px 0;
+    }
+
+    .gavel-anim {
+      font-size: 70px;
+      animation: slam 0.5s ease infinite alternate;
+    }
+
+    @keyframes slam {
+      from { transform: rotate(-25deg) scale(1); }
+      to { transform: rotate(15deg) scale(1.15); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="gavel-icon">⚖️</div>
+    <h1>محكمة</h1>
+    <p>الفصل في الخلافات اليومية بحكم غير قابل للنقض</p>
+  </div>
+
+  <!-- Judge Banner -->
+  <div class="judge-banner">
+    <div class="judge-avatar">👨‍⚖️</div>
+    <div class="judge-info">
+      <h3>القاضي</h3>
+      <p>بيحكم في القضايا.. وبيضعف أحياناً قدام الظرف اللي تحت الترابيزة 😉</p>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: Create Case -->
+  <div id="screen-create" class="screen active card">
+    <div class="form-group">
+      <label>اسمك إيه (المدعي - الطرف الأول)؟</label>
+      <input type="text" id="p1-name" placeholder="مثال: عمرو" maxlength="25">
+    </div>
+
+    <div class="form-group">
+      <label>اسم المتهم (المدعى عليه - الطرف الثاني)؟</label>
+      <input type="text" id="p2-name" placeholder="مثال: أحمد" maxlength="25">
+    </div>
+
+    <div class="form-group">
+      <label>موضوع القضية / الخناقة</label>
+      <input type="text" id="case-title" placeholder="اكتب عنوان الخلاف أو اختار من تحت..." maxlength="60">
+      <div class="examples">
+        <span class="example-chip" onclick="setExample('مين عليه عزومة الأكل النهاردة؟')">🍔 عزومة الأكل</span>
+        <span class="example-chip" onclick="setExample('مين اللي بيتأخر دايماً في المواعيد؟')">⏰ التأخير في المواعيد</span>
+        <span class="example-chip" onclick="setExample('مين اللي بيفهم في الكورة أكتر؟')">⚽ مين بيفهم كورة</span>
+        <span class="example-chip" onclick="setExample('مين اللي غلطان في خناقة امبارح؟')">🔥 خناقة امبارح</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>مرافعتك (احكي وجهة نظرك واقنع القاضي)</label>
+      <textarea id="p1-claim" maxlength="400" placeholder="اكتب كل اللي عندك هنا بحد أقصى 400 حرف..." oninput="updateCount('p1-claim', 'p1-count')"></textarea>
+      <div class="char-count"><span id="p1-count">0</span> / 400</div>
+    </div>
+
+    <!-- Bribe Button for P1 -->
+    <button type="button" id="btn-bribe-p1" class="btn btn-bribe" onclick="triggerBribe(1)">
+      💰 عرض رشوة للقاضي تحت الترابيزة (شاهد إعلان 15 ثانية)
+    </button>
+
+    <button type="button" class="btn btn-gold" onclick="createCase()">
+      🔨 رفع القضية وتوليد رابط المتهم
+    </button>
+  </div>
+
+  <!-- SCREEN 2: Share Link -->
+  <div id="screen-share" class="screen card">
+    <h2 style="color: var(--gold-light); font-size: 20px; margin-bottom: 8px;">✅ تم قيد القضية في المحكمة!</h2>
+    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+      ابعت الرابط ده لـ <strong id="share-p2-name" style="color: #fff;"></strong> على واتساب عشان يدخل يكتب دفاعه قبل ما الحكم يصدر:
+    </p>
+
+    <div class="link-box" id="generated-link"></div>
+
+    <button type="button" class="btn btn-gold" onclick="copyLink()">
+      📋 نسخ رابط القضية
+    </button>
+
+    <button type="button" class="btn btn-whatsapp" onclick="shareWhatsApp()">
+      💬 إرسال التحدي على واتساب
+    </button>
+
+    <hr style="border: 0; border-top: 1px solid #33261d; margin: 18px 0;">
+
+    <p style="font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 6px;">
+      لو قاعدين جنب بعض على نفس التليفون أو عايز تجرب رد المتهم:
+    </p>
+    <button type="button" class="btn btn-secondary" onclick="goToDefense()">
+      ⚖️ فتح صفحة دفاع المتهم الآن
+    </button>
+  </div>
+
+  <!-- SCREEN 3: Defendant Defense -->
+  <div id="screen-defense" class="screen card">
+    <div style="text-align: center; margin-bottom: 14px;">
+      <span style="background: rgba(217,56,58,0.2); color: #ff7b7d; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;">
+        🚨 استدعاء رسمي للمحكمة
+      </span>
+      <h2 id="def-case-title" style="color: var(--gold-light); font-size: 19px; margin-top: 8px;"></h2>
+    </div>
+
+    <div class="claim-box">
+      <div class="tag">🗣️ أقوال المدعي (<span id="def-p1-name"></span>):</div>
+      <p id="def-p1-claim"></p>
+    </div>
+
+    <div class="form-group">
+      <label>دفاعك يا <span id="def-p2-name" style="color: #fff;"></span> (رد على الاتهامات دي):</label>
+      <textarea id="p2-defense" maxlength="400" placeholder="دافع عن نفسك واكشف الحقيقة بحد أقصى 400 حرف..." oninput="updateCount('p2-defense', 'p2-count')"></textarea>
+      <div class="char-count"><span id="p2-count">0</span> / 400</div>
+    </div>
+
+    <!-- Bribe Button for P2 -->
+    <button type="button" id="btn-bribe-p2" class="btn btn-bribe" onclick="triggerBribe(2)">
+      💰 عرض رشوة للقاضي تحت الترابيزة (شاهد إعلان 15 ثانية)
+    </button>
+
+    <button type="button" class="btn btn-gold" onclick="issueVerdict()">
+      🔨 إصدار الحكم النهائي
+    </button>
+  </div>
+
+  <!-- SCREEN 4: Final Verdict -->
+  <div id="screen-verdict" class="screen">
+    <div id="verdict-capture" class="verdict-paper">
+      <div class="verdict-header">
+        <h2>⚖️ صك حكم قضائي رسمي ⚖️</h2>
+        <span id="v-case-title"></span>
+      </div>
+
+      <div class="winner-banner">
+        <div class="label">🏆 الفائز بالقضية والمحق رسمياً</div>
+        <div class="name" id="v-winner-name"></div>
+      </div>
+
+      <!-- Ratio Bar -->
+      <div class="ratio-labels">
+        <span id="v-p1-label" style="color: var(--gold-light);"></span>
+        <span id="v-p2-label" style="color: #c8a98e;"></span>
+      </div>
+      <div class="ratio-bar">
+        <div id="v-bar-p1" class="ratio-p1" style="width: 50%;"></div>
+        <div id="v-bar-p2" class="ratio-p2" style="width: 50%;"></div>
+      </div>
+
+      <div class="verdict-section">
+        <h4>📜 حيثيات الحكم (كلمة القاضي):</h4>
+        <p id="v-reasoning"></p>
+      </div>
+
+      <div class="punishment-box">
+        <h4>⛓️ العقوبة الواجبة النفاذ على الطرف الخسران:</h4>
+        <p id="v-punishment" style="font-size: 13px; color: #ffd6d6;"></p>
+      </div>
+
+      <div class="stamp">
+        حكم نهائي غير قابل للنقض<br>محكمة
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-gold" onclick="downloadVerdictImage()">
+      📸 تحميل صك الحكم كصورة (للستوري)
+    </button>
+
+    <button type="button" class="btn btn-secondary" onclick="resetCourt()">
+      🔄 رفع قضية جديدة
+    </button>
+  </div>
+
+  <div class="footer-credit">مطور عمرو ابراهيم</div>
+</div>
+
+<!-- AD SIMULATION MODAL (BRIBE) -->
+<div id="ad-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div style="font-size: 40px;">📺💰</div>
+    <h3 style="color: var(--gold-light); margin-top: 8px;">جاري تسليم الظرف للقاضي...</h3>
+    <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">
+      اتفرج على الإعلان للآخر عشان الرشوة توصل للقاضي (مكان كود إعلاناتك الحقيقي هنا)
+    </p>
+    <!-- ضع كود الإعلان الحقيقي داخل ad-slot -->
+    <div id="ad-slot" class="ad-slot"></div>
+    <div class="ad-timer" id="ad-countdown">15</div>
+    <p style="font-size: 11px; color: #888;">ملحوظة: القاضي ممكن يقبل الرشوة أو يفضحك!</p>
+  </div>
+</div>
+
+<!-- GAVEL ANIMATION MODAL -->
+<div id="gavel-modal" class="modal-overlay">
+  <div class="modal-box" style="border: none; background: transparent;">
+    <div class="gavel-anim">🔨</div>
+    <h2 style="color: var(--gold-light); margin-top: 16px;">محكمة!!</h2>
+    <p style="color: #fff; font-size: 14px; margin-top: 6px;">القاضي بيراجع المرافعات وبيكتب الحكم...</p>
+  </div>
+</div>
+
+<script>
+  let caseData = {
+    p1Name: '',
+    p2Name: '',
+    title: '',
+    p1Claim: '',
+    p2Defense: '',
+    p1Bribe: false,
+    p2Bribe: false
+  };
+
+  window.onload = function() {
+    const params = new URLSearchParams(window.location.search);
+    const encoded = params.get('c');
+    if (encoded) {
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+        caseData = { ...caseData, ...decoded };
+        goToDefense();
+      } catch (e) {
+        console.error("Invalid link data");
+      }
+    }
+  };
+
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setExample(text) {
+    document.getElementById('case-title').value = text;
+  }
+
+  function updateCount(textareaId, countId) {
+    const len = document.getElementById(textareaId).value.length;
+    document.getElementById(countId).innerText = len;
+  }
+
+  function triggerBribe(playerNum) {
+    if ((playerNum === 1 && caseData.p1Bribe) || (playerNum === 2 && caseData.p2Bribe)) return;
+
+    const modal = document.getElementById('ad-modal');
+    const countdownEl = document.getElementById('ad-countdown');
+    let timeLeft = 15;
+    countdownEl.innerText = timeLeft;
+    modal.classList.add('active');
+
+    const timer = setInterval(() => {
+      timeLeft--;
+      countdownEl.innerText = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        modal.classList.remove('active');
+        if (playerNum === 1) {
+          caseData.p1Bribe = true;
+          const btn = document.getElementById('btn-bribe-p1');
+          btn.classList.add('used');
+          btn.innerText = '✅ تم تسليم الظرف للقاضي بنجاح!';
+        } else {
+          caseData.p2Bribe = true;
+          const btn = document.getElementById('btn-bribe-p2');
+          btn.classList.add('used');
+          btn.innerText = '✅ تم تسليم الظرف للقاضي بنجاح!';
+        }
+      }
+    }, 1000);
+  }
+
+  function buildCaseUrl() {
+    const payload = {
+      p1Name: caseData.p1Name,
+      p2Name: caseData.p2Name,
+      title: caseData.title,
+      p1Claim: caseData.p1Claim,
+      p1Bribe: caseData.p1Bribe
+    };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const rawBase = window.location.href.split('#')[0].split('?')[0];
+    const baseUrl = rawBase.startsWith('http') ? rawBase : 'https://example.com/';
+    return `${baseUrl}?c=${encoded}`;
+  }
+
+  function createCase() {
+    const p1Name = document.getElementById('p1-name').value.trim();
+    const p2Name = document.getElementById('p2-name').value.trim();
+    const title = document.getElementById('case-title').value.trim();
+    const p1Claim = document.getElementById('p1-claim').value.trim();
+
+    if (!p1Name || !p2Name || !title || !p1Claim) {
+      alert('املى كل الخانات الأول عشان القاضي يعرف يحكم!');
+      return;
+    }
+
+    caseData.p1Name = p1Name;
+    caseData.p2Name = p2Name;
+    caseData.title = title;
+    caseData.p1Claim = p1Claim;
+
+    const fullUrl = buildCaseUrl();
+    document.getElementById('share-p2-name').innerText = caseData.p2Name;
+    document.getElementById('generated-link').innerText = fullUrl;
+    showScreen('screen-share');
+  }
+
+  function copyLink() {
+    const link = document.getElementById('generated-link').innerText.trim() || buildCaseUrl();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(() => {
+        alert('تم نسخ الرابط! ابعته للمتهم دلوقتي.');
+      }).catch(() => {
+        prompt('انسخ الرابط ده:', link);
+      });
+    } else {
+      prompt('انسخ الرابط ده:', link);
+    }
+  }
+
+  function shareWhatsApp() {
+    let link = document.getElementById('generated-link').innerText.trim();
+    if (!link && caseData.p1Name && caseData.p2Name && caseData.title && caseData.p1Claim) {
+      link = buildCaseUrl();
+      document.getElementById('generated-link').innerText = link;
+    }
+    if (!link) {
+      alert('ارفع القضية الأول عشان يتولد رابط!');
+      return;
+    }
+    const msg = `أنا رفعت عليك قضية في محكمة ⚖️🔥\nالموضوع: "${caseData.title}"\nادخل دافع عن نفسك قبل ما الحكم يصدر:\n${link}`;
+    const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+    if (!win) {
+      window.location.href = waUrl;
+    }
+  }
+
+  function goToDefense() {
+    document.getElementById('def-case-title').innerText = `"${caseData.title}"`;
+    document.getElementById('def-p1-name').innerText = caseData.p1Name;
+    document.getElementById('def-p2-name').innerText = caseData.p2Name;
+    document.getElementById('def-p1-claim').innerText = caseData.p1Claim;
+    showScreen('screen-defense');
+  }
+
+  function playGavelSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(140, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.18);
+      gain.gain.setValueAtTime(1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.22);
+    } catch (e) {}
+  }
+
+  function issueVerdict() {
+    const p2Defense = document.getElementById('p2-defense').value.trim();
+    if (!p2Defense) {
+      alert('اكتب دفاعك الأول يا متهم! السكوت علامة الرضا وهتخسر القضية.');
+      return;
+    }
+    caseData.p2Defense = p2Defense;
+
+    const gavelModal = document.getElementById('gavel-modal');
+    gavelModal.classList.add('active');
+    playGavelSound();
+    setTimeout(playGavelSound, 450);
+
+    setTimeout(() => {
+      gavelModal.classList.remove('active');
+      calculateAndRenderVerdict();
+      showScreen('screen-verdict');
+    }, 1600);
+  }
+
+  function calculateAndRenderVerdict() {
+    let p1Score = 50 + (caseData.p1Claim.length > caseData.p2Defense.length ? 8 : -8) + (Math.floor(Math.random() * 21) - 10);
+    let bribeNote = "";
+
+    if (caseData.p1Bribe && !caseData.p2Bribe) {
+      if (Math.random() < 0.65) {
+        p1Score += 22;
+        bribeNote = ` وبصراحة بعد الاطلاع على الأوراق... والظرف المحترم اللي وقع تحت المكتب من ناحية "${caseData.p1Name}" بالصدفة، المحكمة شافت إن كلامه منطقي جداً! `;
+      } else {
+        p1Score -= 18;
+        bribeNote = ` والمحكمة بتسجل فضيحة علنية: "${caseData.p1Name}" حاول يرشيني تحت الترابيزة، بس على مين ده إحنا قضاة شرفاء (لما المبلغ يكون قليل)، وتم خصم نسبة من حقه تأديباً ليه! `;
+      }
+    } else if (caseData.p2Bribe && !caseData.p1Bribe) {
+      if (Math.random() < 0.65) {
+        p1Score -= 22;
+        bribeNote = ` ورغم إن "${caseData.p1Name}" كلامه يبان مقنع، إلا إن "${caseData.p2Name}" قدم أدلة ملموسة جداً تحت الترابيزة خلت المحكمة تغير رأيها فوراً! `;
+      } else {
+        p1Score += 18;
+        bribeNote = ` وفضيحة بجلاجل: "${caseData.p2Name}" حاول يظبط القاضي من تحت الترابيزة، فالمحكمة قررت تفضحه قدام الخلق وتزود حق خصمه! `;
+      }
+    } else if (caseData.p1Bribe && caseData.p2Bribe) {
+      bribeNote = ` والاتنين ما شاء الله حاولوا يرشوا المحكمة، فالقاضي خد الظرفين وحكم بضميره عادي جداً لأن اللي يجي منكم أحسن منكم! `;
+    }
+
+    p1Score = Math.max(15, Math.min(85, p1Score));
+    const p2Score = 100 - p1Score;
+
+    const p1Wins = p1Score >= p2Score;
+    const winner = p1Wins ? caseData.p1Name : caseData.p2Name;
+    const loser = p1Wins ? caseData.p2Name : caseData.p1Name;
+
+    const openings = [
+      `بعد سماع مرافعة "${caseData.p1Name}" اللي داخل سخن أوي، ورد "${caseData.p2Name}" اللي بيحاول يطلع نفسه بريء زي الشعرة من العجين؛`,
+      `حكمت المحكمة حضورياً بعد ما القاضي شرب كوباية الشاي وراجع الكلام اللي اتكتب من الطرفين؛`,
+      `المثل بيقول "اللي على راسه بطحة بيحسس عليها"، والمحكمة شافت إن الموضوع مش مستاهل كل الصياح ده، بس الحق يتقال؛`
+    ];
+
+    const closings = [
+      `وعليه قررت المحكمة إن "${winner}" معاه الحق بنسبة ${p1Wins ? p1Score : p2Score}%، وإن "${loser}" يبطل يقاوح ويعترف بغلطه.`,
+      `وبناءً عليه، "${winner}" كسب القضية عن جدارة، و"${loser}" ملوش أي حجة تانية غير إنه ينفذ العقوبة وهو ساكت.`
+    ];
+
+    const punishments = [
+      `يلتزم "${loser}" بعزومة "${winner}" على أكل أو مشروب على حسابه الشخصي في أقرب خروجة، وأي تهرب يعرضه للحبس الانفرادي.`,
+      `يلتزم "${loser}" بنشر صورة صك الحكم ده ستوري عنده ويكتب: "أعترف إني غلطان و${winner} بيفهم أكتر مني".`,
+      `غرامة فورية على "${loser}" بتقديم اعتذار رسمي وواضح لـ "${winner}" قدام كل الصحاب بدون أي لف أو دوران.`,
+      `يُحكم على "${loser}" بتنفيذ أول طلب يطلبه "${winner}" النهاردة بدون اعتراض أو تذمر.`
+    ];
+
+    const randomOpening = openings[Math.floor(Math.random() * openings.length)];
+    const randomClosing = closings[Math.floor(Math.random() * closings.length)];
+    const randomPunishment = punishments[Math.floor(Math.random() * punishments.length)];
+
+    document.getElementById('v-case-title').innerText = `قضية: ${caseData.title}`;
+    document.getElementById('v-winner-name').innerText = winner;
+    document.getElementById('v-p1-label').innerText = `${caseData.p1Name}: ${p1Score}%`;
+    document.getElementById('v-p2-label').innerText = `${caseData.p2Name}: ${p2Score}%`;
+    document.getElementById('v-bar-p1').style.width = `${p1Score}%`;
+    document.getElementById('v-bar-p2').style.width = `${p2Score}%`;
+    document.getElementById('v-reasoning').innerText = `${randomOpening}${bribeNote} ${randomClosing}`;
+    document.getElementById('v-punishment').innerText = randomPunishment;
+  }
+
+  function downloadVerdictImage() {
+    const element = document.getElementById('verdict-capture');
+    html2canvas(element, {
+      backgroundColor: '#140f0c',
+      scale: 2
+    }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = `حكم-محكمة.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+
+  function resetCourt() {
+    window.location.href = window.location.href.split('?')[0];
+  }
+</script>
+
+</body>
+</html>
