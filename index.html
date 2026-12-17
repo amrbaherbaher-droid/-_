@@ -228,26 +228,6 @@
       box-shadow: 0 8px 22px rgba(212, 175, 55, 0.45);
     }
 
-    .btn-bribe {
-      background: linear-gradient(135deg, #2b2112, #1b140b);
-      border: 1px dashed var(--gold);
-      color: var(--gold-light);
-      font-size: 13px;
-      padding: 11px;
-      margin-bottom: 12px;
-    }
-
-    .btn-bribe:hover {
-      background: rgba(212, 175, 55, 0.15);
-    }
-
-    .btn-bribe.used {
-      border-style: solid;
-      border-color: var(--success);
-      color: #6ee787;
-      cursor: default;
-    }
-
     .btn-whatsapp {
       background: #25D366;
       color: #0b1a10;
@@ -293,6 +273,17 @@
       font-size: 14px;
       line-height: 1.6;
       color: #eae0d5;
+    }
+
+    .notice-box {
+      background: rgba(212, 175, 55, 0.09);
+      border: 1px dashed var(--border-gold);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: var(--gold-light);
+      line-height: 1.6;
+      margin-bottom: 14px;
     }
 
     /* Verdict Certificate */
@@ -432,7 +423,7 @@
       border-top: 1px solid rgba(212, 175, 55, 0.18);
     }
 
-    /* Modal for Ad Simulation & Gavel */
+    /* Modal for Gavel */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -456,25 +447,6 @@
       max-width: 380px;
       width: 100%;
       text-align: center;
-    }
-
-    .ad-slot {
-      margin: 12px 0;
-      min-height: 60px;
-      background: #120e0b;
-      border: 1px dashed rgba(212, 175, 55, 0.35);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .ad-timer {
-      font-size: 36px;
-      font-weight: 900;
-      color: var(--gold-light);
-      margin: 15px 0;
     }
 
     .gavel-anim {
@@ -503,7 +475,7 @@
     <div class="judge-avatar">👨‍⚖️</div>
     <div class="judge-info">
       <h3>القاضي</h3>
-      <p>بيحكم في القضايا.. وبيضعف أحياناً قدام الظرف اللي تحت الترابيزة 😉</p>
+      <p>بيحكم في القضايا بعد سماع الطرفين بكل عدل ووضوح.</p>
     </div>
   </div>
 
@@ -515,7 +487,7 @@
     </div>
 
     <div class="form-group">
-      <label>اسم المتهم (المدعى عليه - الطرف الثاني)؟</label>
+      <label>اسم الطرف التاني (المدعى عليه)؟</label>
       <input type="text" id="p2-name" placeholder="مثال: أحمد" maxlength="25">
     </div>
 
@@ -536,40 +508,35 @@
       <div class="char-count"><span id="p1-count">0</span> / 400</div>
     </div>
 
-    <!-- Bribe Button for P1 -->
-    <button type="button" id="btn-bribe-p1" class="btn btn-bribe" onclick="triggerBribe(1)">
-      💰 عرض رشوة للقاضي تحت الترابيزة (شاهد إعلان 15 ثانية)
-    </button>
-
     <button type="button" class="btn btn-gold" onclick="createCase()">
-      🔨 رفع القضية وتوليد رابط المتهم
+      🔨 رفع القضية وتوليد رابط الطرف التاني
     </button>
   </div>
 
-  <!-- SCREEN 2: Share Link -->
+  <!-- SCREEN 2: Share Link (Plaintiff) -->
   <div id="screen-share" class="screen card">
     <h2 style="color: var(--gold-light); font-size: 20px; margin-bottom: 8px;">✅ تم قيد القضية في المحكمة!</h2>
     <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
-      ابعت الرابط ده لـ <strong id="share-p2-name" style="color: #fff;"></strong> على واتساب عشان يدخل يكتب دفاعه قبل ما الحكم يصدر:
+      ابعت الرابط ده لـ <strong id="share-p2-name" style="color: #fff;"></strong> عشان يدخل يكتب دفاعه ويطلع رابط الحكم النهائي ليكم إنتوا الاتنين:
     </p>
 
     <div class="link-box" id="generated-link"></div>
 
-    <button type="button" class="btn btn-gold" onclick="copyLink()">
-      📋 نسخ رابط القضية
+    <button type="button" class="btn btn-gold" onclick="copyLink('generated-link')">
+      📋 نسخ رابط الطرف التاني
     </button>
 
-    <button type="button" class="btn btn-whatsapp" onclick="shareWhatsApp()">
-      💬 إرسال التحدي على واتساب
+    <button type="button" class="btn btn-whatsapp" onclick="shareWhatsApp('defense')">
+      💬 إرسال القضية على واتساب
     </button>
 
     <hr style="border: 0; border-top: 1px solid #33261d; margin: 18px 0;">
 
     <p style="font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 6px;">
-      لو قاعدين جنب بعض على نفس التليفون أو عايز تجرب رد المتهم:
+      لو عايز تجرب رد الطرف التاني على نفس الجهاز:
     </p>
-    <button type="button" class="btn btn-secondary" onclick="goToDefense()">
-      ⚖️ فتح صفحة دفاع المتهم الآن
+    <button type="button" class="btn btn-secondary" onclick="openDefenseAsDefendant()">
+      ⚖️ فتح صفحة دفاع الطرف التاني
     </button>
   </div>
 
@@ -587,20 +554,19 @@
       <p id="def-p1-claim"></p>
     </div>
 
-    <div class="form-group">
-      <label>دفاعك يا <span id="def-p2-name" style="color: #fff;"></span> (رد على الاتهامات دي):</label>
-      <textarea id="p2-defense" maxlength="400" placeholder="دافع عن نفسك واكشف الحقيقة بحد أقصى 400 حرف..." oninput="updateCount('p2-defense', 'p2-count')"></textarea>
-      <div class="char-count"><span id="p2-count">0</span> / 400</div>
+    <div id="def-owner-notice" class="notice-box" style="display: none;"></div>
+
+    <div id="def-form-wrap">
+      <div class="form-group">
+        <label>دفاعك يا <span id="def-p2-name" style="color: #fff;"></span> (رد على الاتهامات دي):</label>
+        <textarea id="p2-defense" maxlength="400" placeholder="دافع عن نفسك واكشف الحقيقة بحد أقصى 400 حرف..." oninput="updateCount('p2-defense', 'p2-count')"></textarea>
+        <div class="char-count"><span id="p2-count">0</span> / 400</div>
+      </div>
+
+      <button type="button" class="btn btn-gold" onclick="issueVerdict()">
+        🔨 إصدار الحكم النهائي للطرفين
+      </button>
     </div>
-
-    <!-- Bribe Button for P2 -->
-    <button type="button" id="btn-bribe-p2" class="btn btn-bribe" onclick="triggerBribe(2)">
-      💰 عرض رشوة للقاضي تحت الترابيزة (شاهد إعلان 15 ثانية)
-    </button>
-
-    <button type="button" class="btn btn-gold" onclick="issueVerdict()">
-      🔨 إصدار الحكم النهائي
-    </button>
   </div>
 
   <!-- SCREEN 4: Final Verdict -->
@@ -641,7 +607,21 @@
       </div>
     </div>
 
-    <button type="button" class="btn btn-gold" onclick="downloadVerdictImage()">
+    <!-- Shared Verdict Link Box so both parties see the exact same ruling -->
+    <div class="card" style="margin-top: 14px; padding: 16px;">
+      <p style="font-size: 13px; color: var(--gold-light); font-weight: 700;">
+        🔗 رابط صك الحكم النهائي (ابعته للطرف التاني عشان يظهر له نفس الحكم بالظبط):
+      </p>
+      <div class="link-box" id="verdict-link" style="margin: 10px 0;"></div>
+      <button type="button" class="btn btn-gold" onclick="copyLink('verdict-link')">
+        📋 نسخ رابط الحكم
+      </button>
+      <button type="button" class="btn btn-whatsapp" onclick="shareWhatsApp('verdict')">
+        💬 إرسال الحكم على واتساب
+      </button>
+    </div>
+
+    <button type="button" class="btn btn-secondary" onclick="downloadVerdictImage()">
       📸 تحميل صك الحكم كصورة (للستوري)
     </button>
 
@@ -651,21 +631,6 @@
   </div>
 
   <div class="footer-credit">مطور عمرو ابراهيم</div>
-</div>
-
-<!-- AD SIMULATION MODAL (BRIBE) -->
-<div id="ad-modal" class="modal-overlay">
-  <div class="modal-box">
-    <div style="font-size: 40px;">📺💰</div>
-    <h3 style="color: var(--gold-light); margin-top: 8px;">جاري تسليم الظرف للقاضي...</h3>
-    <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">
-      اتفرج على الإعلان للآخر عشان الرشوة توصل للقاضي (مكان كود إعلاناتك الحقيقي هنا)
-    </p>
-    <!-- ضع كود الإعلان الحقيقي داخل ad-slot -->
-    <div id="ad-slot" class="ad-slot"></div>
-    <div class="ad-timer" id="ad-countdown">15</div>
-    <p style="font-size: 11px; color: #888;">ملحوظة: القاضي ممكن يقبل الرشوة أو يفضحك!</p>
-  </div>
 </div>
 
 <!-- GAVEL ANIMATION MODAL -->
@@ -679,25 +644,68 @@
 
 <script>
   let caseData = {
+    caseId: '',
     p1Name: '',
     p2Name: '',
     title: '',
     p1Claim: '',
     p2Defense: '',
-    p1Bribe: false,
-    p2Bribe: false
+    verdict: null // { p1Score, p2Score, winner, loser, reasoning, punishment }
   };
+
+  let isDefendantSession = false;
+
+  function encodePayload(obj) {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+  }
+
+  function decodePayload(str) {
+    return JSON.parse(decodeURIComponent(escape(atob(str))));
+  }
+
+  function getBaseUrl() {
+    const rawBase = window.location.href.split('#')[0].split('?')[0];
+    return rawBase.startsWith('http') ? rawBase : 'https://example.com/';
+  }
 
   window.onload = function() {
     const params = new URLSearchParams(window.location.search);
-    const encoded = params.get('c');
-    if (encoded) {
+    const verdictParam = params.get('v');
+    const caseParam = params.get('c');
+
+    if (verdictParam) {
       try {
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+        const decoded = decodePayload(verdictParam);
         caseData = { ...caseData, ...decoded };
-        goToDefense();
+        if (caseData.verdict) {
+          renderVerdictFromData(caseData.verdict);
+          showScreen('screen-verdict');
+          return;
+        }
       } catch (e) {
-        console.error("Invalid link data");
+        console.error("Invalid verdict link data");
+      }
+    }
+
+    if (caseParam) {
+      try {
+        const decoded = decodePayload(caseParam);
+        caseData = { ...caseData, ...decoded };
+        isDefendantSession = true;
+
+        const myDeviceRole = caseData.caseId
+          ? localStorage.getItem('court_role_' + caseData.caseId)
+          : null;
+
+        if (myDeviceRole === 'plaintiff') {
+          isDefendantSession = false;
+        } else if (caseData.caseId) {
+          localStorage.setItem('court_role_' + caseData.caseId, 'defendant');
+        }
+
+        goToDefenseScreen();
+      } catch (e) {
+        console.error("Invalid case link data");
       }
     }
   };
@@ -717,48 +725,28 @@
     document.getElementById(countId).innerText = len;
   }
 
-  function triggerBribe(playerNum) {
-    if ((playerNum === 1 && caseData.p1Bribe) || (playerNum === 2 && caseData.p2Bribe)) return;
-
-    const modal = document.getElementById('ad-modal');
-    const countdownEl = document.getElementById('ad-countdown');
-    let timeLeft = 15;
-    countdownEl.innerText = timeLeft;
-    modal.classList.add('active');
-
-    const timer = setInterval(() => {
-      timeLeft--;
-      countdownEl.innerText = timeLeft;
-      if (timeLeft <= 0) {
-        clearInterval(timer);
-        modal.classList.remove('active');
-        if (playerNum === 1) {
-          caseData.p1Bribe = true;
-          const btn = document.getElementById('btn-bribe-p1');
-          btn.classList.add('used');
-          btn.innerText = '✅ تم تسليم الظرف للقاضي بنجاح!';
-        } else {
-          caseData.p2Bribe = true;
-          const btn = document.getElementById('btn-bribe-p2');
-          btn.classList.add('used');
-          btn.innerText = '✅ تم تسليم الظرف للقاضي بنجاح!';
-        }
-      }
-    }, 1000);
+  function buildDefenseUrl() {
+    const payload = {
+      caseId: caseData.caseId,
+      p1Name: caseData.p1Name,
+      p2Name: caseData.p2Name,
+      title: caseData.title,
+      p1Claim: caseData.p1Claim
+    };
+    return `${getBaseUrl()}?c=${encodePayload(payload)}`;
   }
 
-  function buildCaseUrl() {
+  function buildVerdictUrl() {
     const payload = {
+      caseId: caseData.caseId,
       p1Name: caseData.p1Name,
       p2Name: caseData.p2Name,
       title: caseData.title,
       p1Claim: caseData.p1Claim,
-      p1Bribe: caseData.p1Bribe
+      p2Defense: caseData.p2Defense,
+      verdict: caseData.verdict
     };
-    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-    const rawBase = window.location.href.split('#')[0].split('?')[0];
-    const baseUrl = rawBase.startsWith('http') ? rawBase : 'https://example.com/';
-    return `${baseUrl}?c=${encoded}`;
+    return `${getBaseUrl()}?v=${encodePayload(payload)}`;
   }
 
   function createCase() {
@@ -772,22 +760,32 @@
       return;
     }
 
+    caseData.caseId = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
     caseData.p1Name = p1Name;
     caseData.p2Name = p2Name;
     caseData.title = title;
     caseData.p1Claim = p1Claim;
+    caseData.verdict = null;
 
-    const fullUrl = buildCaseUrl();
+    localStorage.setItem('court_role_' + caseData.caseId, 'plaintiff');
+
+    const fullUrl = buildDefenseUrl();
     document.getElementById('share-p2-name').innerText = caseData.p2Name;
     document.getElementById('generated-link').innerText = fullUrl;
     showScreen('screen-share');
   }
 
-  function copyLink() {
-    const link = document.getElementById('generated-link').innerText.trim() || buildCaseUrl();
+  function openDefenseAsDefendant() {
+    isDefendantSession = true;
+    goToDefenseScreen();
+  }
+
+  function copyLink(elementId) {
+    const link = document.getElementById(elementId).innerText.trim();
+    if (!link) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(link).then(() => {
-        alert('تم نسخ الرابط! ابعته للمتهم دلوقتي.');
+        alert('تم نسخ الرابط بنجاح!');
       }).catch(() => {
         prompt('انسخ الرابط ده:', link);
       });
@@ -796,17 +794,18 @@
     }
   }
 
-  function shareWhatsApp() {
-    let link = document.getElementById('generated-link').innerText.trim();
-    if (!link && caseData.p1Name && caseData.p2Name && caseData.title && caseData.p1Claim) {
-      link = buildCaseUrl();
-      document.getElementById('generated-link').innerText = link;
+  function shareWhatsApp(mode) {
+    let link = '';
+    let msg = '';
+
+    if (mode === 'verdict') {
+      link = document.getElementById('verdict-link').innerText.trim() || buildVerdictUrl();
+      msg = `صدر الحكم النهائي في قضية "${caseData.title}" بين ${caseData.p1Name} و${caseData.p2Name} في محكمة ⚖️\nشوف القرار بنفسك من هنا:\n${link}`;
+    } else {
+      link = document.getElementById('generated-link').innerText.trim() || buildDefenseUrl();
+      msg = `أنا رفعت عليك قضية في محكمة ⚖️\nالموضوع: "${caseData.title}"\nادخل اكتب دفاعك عشان الحكم يصدر لينا إحنا الاتنين:\n${link}`;
     }
-    if (!link) {
-      alert('ارفع القضية الأول عشان يتولد رابط!');
-      return;
-    }
-    const msg = `أنا رفعت عليك قضية في محكمة ⚖️🔥\nالموضوع: "${caseData.title}"\nادخل دافع عن نفسك قبل ما الحكم يصدر:\n${link}`;
+
     const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
     const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
     if (!win) {
@@ -814,11 +813,24 @@
     }
   }
 
-  function goToDefense() {
+  function goToDefenseScreen() {
     document.getElementById('def-case-title').innerText = `"${caseData.title}"`;
     document.getElementById('def-p1-name').innerText = caseData.p1Name;
     document.getElementById('def-p2-name').innerText = caseData.p2Name;
     document.getElementById('def-p1-claim').innerText = caseData.p1Claim;
+
+    const noticeEl = document.getElementById('def-owner-notice');
+    const formWrap = document.getElementById('def-form-wrap');
+
+    if (!isDefendantSession) {
+      noticeEl.style.display = 'block';
+      noticeEl.innerText = `أنت المدعي (${caseData.p1Name}). خانة الدفاع مخصصة للطرف التاني (${caseData.p2Name}) فقط عشان يرد على مرافعتك ويصدر الحكم.`;
+      formWrap.style.display = 'none';
+    } else {
+      noticeEl.style.display = 'none';
+      formWrap.style.display = 'block';
+    }
+
     showScreen('screen-defense');
   }
 
@@ -840,9 +852,14 @@
   }
 
   function issueVerdict() {
+    if (!isDefendantSession) {
+      alert(`الدفاع خاص بالطرف التاني (${caseData.p2Name}) فقط.`);
+      return;
+    }
+
     const p2Defense = document.getElementById('p2-defense').value.trim();
     if (!p2Defense) {
-      alert('اكتب دفاعك الأول يا متهم! السكوت علامة الرضا وهتخسر القضية.');
+      alert('اكتب دفاعك الأول عشان القاضي يقدر يحكم بين الطرفين!');
       return;
     }
     caseData.p2Defense = p2Defense;
@@ -854,35 +871,15 @@
 
     setTimeout(() => {
       gavelModal.classList.remove('active');
-      calculateAndRenderVerdict();
+      const generatedVerdict = computeVerdictObject();
+      caseData.verdict = generatedVerdict;
+      renderVerdictFromData(generatedVerdict);
       showScreen('screen-verdict');
     }, 1600);
   }
 
-  function calculateAndRenderVerdict() {
+  function computeVerdictObject() {
     let p1Score = 50 + (caseData.p1Claim.length > caseData.p2Defense.length ? 8 : -8) + (Math.floor(Math.random() * 21) - 10);
-    let bribeNote = "";
-
-    if (caseData.p1Bribe && !caseData.p2Bribe) {
-      if (Math.random() < 0.65) {
-        p1Score += 22;
-        bribeNote = ` وبصراحة بعد الاطلاع على الأوراق... والظرف المحترم اللي وقع تحت المكتب من ناحية "${caseData.p1Name}" بالصدفة، المحكمة شافت إن كلامه منطقي جداً! `;
-      } else {
-        p1Score -= 18;
-        bribeNote = ` والمحكمة بتسجل فضيحة علنية: "${caseData.p1Name}" حاول يرشيني تحت الترابيزة، بس على مين ده إحنا قضاة شرفاء (لما المبلغ يكون قليل)، وتم خصم نسبة من حقه تأديباً ليه! `;
-      }
-    } else if (caseData.p2Bribe && !caseData.p1Bribe) {
-      if (Math.random() < 0.65) {
-        p1Score -= 22;
-        bribeNote = ` ورغم إن "${caseData.p1Name}" كلامه يبان مقنع، إلا إن "${caseData.p2Name}" قدم أدلة ملموسة جداً تحت الترابيزة خلت المحكمة تغير رأيها فوراً! `;
-      } else {
-        p1Score += 18;
-        bribeNote = ` وفضيحة بجلاجل: "${caseData.p2Name}" حاول يظبط القاضي من تحت الترابيزة، فالمحكمة قررت تفضحه قدام الخلق وتزود حق خصمه! `;
-      }
-    } else if (caseData.p1Bribe && caseData.p2Bribe) {
-      bribeNote = ` والاتنين ما شاء الله حاولوا يرشوا المحكمة، فالقاضي خد الظرفين وحكم بضميره عادي جداً لأن اللي يجي منكم أحسن منكم! `;
-    }
-
     p1Score = Math.max(15, Math.min(85, p1Score));
     const p2Score = 100 - p1Score;
 
@@ -891,35 +888,60 @@
     const loser = p1Wins ? caseData.p2Name : caseData.p1Name;
 
     const openings = [
-      `بعد سماع مرافعة "${caseData.p1Name}" اللي داخل سخن أوي، ورد "${caseData.p2Name}" اللي بيحاول يطلع نفسه بريء زي الشعرة من العجين؛`,
-      `حكمت المحكمة حضورياً بعد ما القاضي شرب كوباية الشاي وراجع الكلام اللي اتكتب من الطرفين؛`,
-      `المثل بيقول "اللي على راسه بطحة بيحسس عليها"، والمحكمة شافت إن الموضوع مش مستاهل كل الصياح ده، بس الحق يتقال؛`
+      `بعد سماع مرافعة "${caseData.p1Name}" ورد "${caseData.p2Name}" على الاتهامات؛`,
+      `حكمت المحكمة حضورياً بعد مراجعة كلام الطرفين بدقة؛`,
+      `بعد دراسة أقوال "${caseData.p1Name}" ودفاع "${caseData.p2Name}"؛`
     ];
 
     const closings = [
-      `وعليه قررت المحكمة إن "${winner}" معاه الحق بنسبة ${p1Wins ? p1Score : p2Score}%، وإن "${loser}" يبطل يقاوح ويعترف بغلطه.`,
-      `وبناءً عليه، "${winner}" كسب القضية عن جدارة، و"${loser}" ملوش أي حجة تانية غير إنه ينفذ العقوبة وهو ساكت.`
+      `وعليه قررت المحكمة إن "${winner}" معاه الحق بنسبة ${p1Wins ? p1Score : p2Score}%، وإن "${loser}" يعترف بغلطه.`,
+      `وبناءً عليه، "${winner}" كسب القضية عن جدارة، و"${loser}" ملوش أي حجة تانية غير إنه ينفذ العقوبة.`
     ];
 
     const punishments = [
-      `يلتزم "${loser}" بعزومة "${winner}" على أكل أو مشروب على حسابه الشخصي في أقرب خروجة، وأي تهرب يعرضه للحبس الانفرادي.`,
+      `يلتزم "${loser}" بعزومة "${winner}" على أكل أو مشروب على حسابه الشخصي في أقرب خروجة.`,
       `يلتزم "${loser}" بنشر صورة صك الحكم ده ستوري عنده ويكتب: "أعترف إني غلطان و${winner} بيفهم أكتر مني".`,
-      `غرامة فورية على "${loser}" بتقديم اعتذار رسمي وواضح لـ "${winner}" قدام كل الصحاب بدون أي لف أو دوران.`,
-      `يُحكم على "${loser}" بتنفيذ أول طلب يطلبه "${winner}" النهاردة بدون اعتراض أو تذمر.`
+      `غرامة فورية على "${loser}" بتقديم اعتذار رسمي وواضح لـ "${winner}" قدام الصحاب.`,
+      `يُحكم على "${loser}" بتنفيذ أول طلب يطلبه "${winner}" النهاردة بدون اعتراض.`
     ];
 
     const randomOpening = openings[Math.floor(Math.random() * openings.length)];
     const randomClosing = closings[Math.floor(Math.random() * closings.length)];
     const randomPunishment = punishments[Math.floor(Math.random() * punishments.length)];
 
+    return {
+      p1Score,
+      p2Score,
+      winner,
+      loser,
+      reasoning: `${randomOpening} ${randomClosing}`,
+      punishment: randomPunishment
+    };
+  }
+
+  function renderVerdictFromData(v) {
     document.getElementById('v-case-title').innerText = `قضية: ${caseData.title}`;
-    document.getElementById('v-winner-name').innerText = winner;
-    document.getElementById('v-p1-label').innerText = `${caseData.p1Name}: ${p1Score}%`;
-    document.getElementById('v-p2-label').innerText = `${caseData.p2Name}: ${p2Score}%`;
-    document.getElementById('v-bar-p1').style.width = `${p1Score}%`;
-    document.getElementById('v-bar-p2').style.width = `${p2Score}%`;
-    document.getElementById('v-reasoning').innerText = `${randomOpening}${bribeNote} ${randomClosing}`;
-    document.getElementById('v-punishment').innerText = randomPunishment;
+    document.getElementById('v-winner-name').innerText = v.winner;
+    document.getElementById('v-p1-label').innerText = `${caseData.p1Name}: ${v.p1Score}%`;
+    document.getElementById('v-p2-label').innerText = `${caseData.p2Name}: ${v.p2Score}%`;
+    document.getElementById('v-bar-p1').style.width = `${v.p1Score}%`;
+    document.getElementById('v-bar-p2').style.width = `${v.p2Score}%`;
+    document.getElementById('v-reasoning').innerText = v.reasoning;
+    document.getElementById('v-punishment').innerText = v.punishment;
+
+    const verdictUrl = buildVerdictUrl();
+    document.getElementById('verdict-link').innerText = verdictUrl;
+    if (window.location.search.indexOf('v=') === -1 && window.location.protocol.startsWith('http')) {
+      window.history.replaceState({}, '', `?v=${encodePayload({
+        caseId: caseData.caseId,
+        p1Name: caseData.p1Name,
+        p2Name: caseData.p2Name,
+        title: caseData.title,
+        p1Claim: caseData.p1Claim,
+        p2Defense: caseData.p2Defense,
+        verdict: v
+      })}`);
+    }
   }
 
   function downloadVerdictImage() {
