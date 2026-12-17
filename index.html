@@ -893,20 +893,24 @@
       `بعد دراسة أقوال "${caseData.p1Name}" ودفاع "${caseData.p2Name}"؛`
     ];
 
-    const closings = [
-      `وعليه قررت المحكمة إن "${winner}" معاه الحق بنسبة ${p1Wins ? p1Score : p2Score}%، وإن "${loser}" يعترف بغلطه.`,
-      `وبناءً عليه، "${winner}" كسب القضية عن جدارة، و"${loser}" ملوش أي حجة تانية غير إنه ينفذ العقوبة.`
+    const postJudgeDrinks = [
+      `بعد ما القاضي شرب كوباية شاي تقيلة وظبط دماغه، قررت المحكمة إن "${winner}" معاه الحق بنسبة ${p1Wins ? p1Score : p2Score}%، وإن "${loser}" يعترف بغلطه.`,
+      `بعد ما القاضي خلص كوباية القهوة بتاعته وروق، بان قدام المحكمة إن "${winner}" كسب القضية بنسبة ${p1Wins ? p1Score : p2Score}%، و"${loser}" ملوش حجة.`,
+      `بعد ما القاضي شرب كوباية شاي بالنعناع عشان يستحمل الصداع من خناقتكم، قررت المحكمة أحقية "${winner}" بنسبة ${p1Wins ? p1Score : p2Score}% على حساب "${loser}".`,
+      `بعد ما القاضي خد شفطة قهوة ومط شفايفه، شافت المحكمة إن "${winner}" هو اللي كسب بنسبة ${p1Wins ? p1Score : p2Score}%، و"${loser}" يبطل حوارات.`
     ];
 
     const punishments = [
-      `يلتزم "${loser}" بعزومة "${winner}" على أكل أو مشروب على حسابه الشخصي في أقرب خروجة.`,
+      `يلتزم "${loser}" يتأسف رسمياً لـ "${winner}" قدام الكل بدون أي لف أو دوران.`,
+      `يعزم "${loser}" "${winner}" على حاجة ساقعة على حسابه في أول قعدة.`,
+      `يجيب "${loser}" لـ "${winner}" كوباية قصب بـ 5 جنيه وهاتوا شليمونتين بالمرة 😂.`,
+      `ينزل "${loser}" يعمل 5 عدات ضغط صاحيين ويشهد عليهم إن "${winner}" كسبان.`,
       `يلتزم "${loser}" بنشر صورة صك الحكم ده ستوري عنده ويكتب: "أعترف إني غلطان و${winner} بيفهم أكتر مني".`,
-      `غرامة فورية على "${loser}" بتقديم اعتذار رسمي وواضح لـ "${winner}" قدام الصحاب.`,
-      `يُحكم على "${loser}" بتنفيذ أول طلب يطلبه "${winner}" النهاردة بدون اعتراض.`
+      `يُحكم على "${loser}" يجيب لـ "${winner}" كيس شيبسي أو عصير صغير ويبوس دماغه بهزار.`
     ];
 
     const randomOpening = openings[Math.floor(Math.random() * openings.length)];
-    const randomClosing = closings[Math.floor(Math.random() * closings.length)];
+    const randomAfterDrink = postJudgeDrinks[Math.floor(Math.random() * postJudgeDrinks.length)];
     const randomPunishment = punishments[Math.floor(Math.random() * punishments.length)];
 
     return {
@@ -914,7 +918,7 @@
       p2Score,
       winner,
       loser,
-      reasoning: `${randomOpening} ${randomClosing}`,
+      reasoning: `${randomOpening} ${randomAfterDrink}`,
       punishment: randomPunishment
     };
   }
