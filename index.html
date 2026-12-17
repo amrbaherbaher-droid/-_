@@ -878,9 +878,40 @@
     }, 1600);
   }
 
+  function evaluateArgumentStrength(text) {
+    const clean = (text || '').trim();
+    const words = clean.split(/\s+/).filter(Boolean);
+    const uniqueWords = new Set(words.map(w => w.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, '').toLowerCase()).filter(Boolean));
+    const diversity = words.length > 0 ? uniqueWords.size / words.length : 0;
+
+    let strength = 0;
+    // Clarity & detail length
+    strength += Math.min(18, Math.floor(clean.length / 18));
+    // Vocabulary richness (avoids low-effort repeated filler)
+    strength += Math.round(diversity * 10);
+
+    // Logical / evidence / accountability signals in Arabic
+    const strongEvidenceRegex = /(دليل|اثبات|إثبات|شاهد|حصل|بسبب|لان|لأن|عشان|وقت|امبارح|النهارده|ميعاد|حساب|فيديو|سكرين|رساله|رسالة|بصراحة|صراحة|مظلوم|حق|كلامي صح)/i;
+    const concessionRegex = /(غلطان|اسف|آسف|اعتذر|أعتذر|حقك|معاك حق|صح)/i;
+    const lazyFillerRegex = /^(لا|اه|أيوه|ايوة|مفيش|عادي|مش عارف|هههه|😂)+$/i;
+
+    if (strongEvidenceRegex.test(clean)) strength += 7;
+    if (concessionRegex.test(clean)) strength += 4;
+    if (clean.length < 15 || lazyFillerRegex.test(clean)) strength -= 10;
+
+    return strength;
+  }
+
   function computeVerdictObject() {
-    let p1Score = 50 + (caseData.p1Claim.length > caseData.p2Defense.length ? 8 : -8) + (Math.floor(Math.random() * 21) - 10);
-    p1Score = Math.max(15, Math.min(85, p1Score));
+    const p1Strength = evaluateArgumentStrength(caseData.p1Claim);
+    const p2Strength = evaluateArgumentStrength(caseData.p2Defense);
+    const diff = p1Strength - p2Strength;
+
+    // Fair AI-like weighting: argument quality drives ~70%, minor fair variance drives ~30%
+    const smartShift = Math.max(-22, Math.min(22, diff * 1.15));
+    const fairNoise = (Math.floor(Math.random() * 13) - 6);
+    let p1Score = Math.round(50 + smartShift + fairNoise);
+    p1Score = Math.max(20, Math.min(80, p1Score));
     const p2Score = 100 - p1Score;
 
     const p1Wins = p1Score >= p2Score;
