@@ -397,6 +397,29 @@
       margin-bottom: 4px;
     }
 
+    /* Win/Loss Record Box */
+    .record-box {
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .record-box h4 {
+      color: var(--gold-light);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .record-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #f0e6d8;
+      padding: 3px 0;
+    }
+
     /* Official Red Stamp */
     .stamp {
       margin: 18px auto 4px;
@@ -602,6 +625,18 @@
         <p id="v-punishment" style="font-size: 13px; color: #ffd6d6;"></p>
       </div>
 
+      <div class="record-box">
+        <h4>📊 سجل الانتصارات والخسائر:</h4>
+        <div class="record-line">
+          <span id="v-rec-p1-name"></span>
+          <span id="v-rec-p1-stats"></span>
+        </div>
+        <div class="record-line">
+          <span id="v-rec-p2-name"></span>
+          <span id="v-rec-p2-stats"></span>
+        </div>
+      </div>
+
       <div class="stamp">
         حكم نهائي غير قابل للنقض<br>محكمة
       </div>
@@ -668,6 +703,57 @@
     return rawBase.startsWith('http') ? rawBase : 'https://example.com/';
   }
 
+  function getPartyKey(name) {
+    return (name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function getPartyRecord(name) {
+    const key = getPartyKey(name);
+    if (!key) return { wins: 0, losses: 0 };
+    try {
+      const raw = localStorage.getItem('court_rec_' + key);
+      if (!raw) return { wins: 0, losses: 0 };
+      const data = JSON.parse(raw);
+      return { wins: Number(data.wins) || 0, losses: Number(data.losses) || 0 };
+    } catch (e) {
+      return { wins: 0, losses: 0 };
+    }
+  }
+
+  function updatePartyRecords(v) {
+    if (!v || !caseData.p1Name || !caseData.p2Name) return;
+    const countedKey = caseData.caseId
+      ? 'court_counted_' + caseData.caseId
+      : 'court_counted_' + getPartyKey(caseData.p1Name) + '_' + getPartyKey(caseData.p2Name) + '_' + (caseData.title || '').trim();
+    if (localStorage.getItem(countedKey)) return;
+
+    const p1Key = getPartyKey(caseData.p1Name);
+    const p2Key = getPartyKey(caseData.p2Name);
+    const p1Rec = getPartyRecord(caseData.p1Name);
+    const p2Rec = getPartyRecord(caseData.p2Name);
+
+    if (getPartyKey(v.winner) === p1Key) {
+      p1Rec.wins += 1;
+      p2Rec.losses += 1;
+    } else {
+      p2Rec.wins += 1;
+      p1Rec.losses += 1;
+    }
+
+    localStorage.setItem('court_rec_' + p1Key, JSON.stringify(p1Rec));
+    localStorage.setItem('court_rec_' + p2Key, JSON.stringify(p2Rec));
+    localStorage.setItem(countedKey, '1');
+  }
+
+  function renderRecordsDisplay() {
+    const p1Rec = getPartyRecord(caseData.p1Name);
+    const p2Rec = getPartyRecord(caseData.p2Name);
+    document.getElementById('v-rec-p1-name').innerText = caseData.p1Name;
+    document.getElementById('v-rec-p1-stats').innerText = `فوز: ${p1Rec.wins} | خسارة: ${p1Rec.losses}`;
+    document.getElementById('v-rec-p2-name').innerText = caseData.p2Name;
+    document.getElementById('v-rec-p2-stats').innerText = `فوز: ${p2Rec.wins} | خسارة: ${p2Rec.losses}`;
+  }
+
   window.onload = function() {
     const params = new URLSearchParams(window.location.search);
     const verdictParam = params.get('v');
@@ -678,6 +764,7 @@
         const decoded = decodePayload(verdictParam);
         caseData = { ...caseData, ...decoded };
         if (caseData.verdict) {
+          updatePartyRecords(caseData.verdict);
           renderVerdictFromData(caseData.verdict);
           showScreen('screen-verdict');
           return;
@@ -873,6 +960,7 @@
       gavelModal.classList.remove('active');
       const generatedVerdict = computeVerdictObject();
       caseData.verdict = generatedVerdict;
+      updatePartyRecords(generatedVerdict);
       renderVerdictFromData(generatedVerdict);
       showScreen('screen-verdict');
     }, 1600);
@@ -963,6 +1051,7 @@
     document.getElementById('v-bar-p2').style.width = `${v.p2Score}%`;
     document.getElementById('v-reasoning').innerText = v.reasoning;
     document.getElementById('v-punishment').innerText = v.punishment;
+    renderRecordsDisplay();
 
     const verdictUrl = buildVerdictUrl();
     document.getElementById('verdict-link').innerText = verdictUrl;
