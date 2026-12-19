@@ -938,6 +938,33 @@
     } catch (e) {}
   }
 
+  async function requestAIVerdict() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const res = await fetch('/api/verdict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          p1Name: caseData.p1Name,
+          p2Name: caseData.p2Name,
+          title: caseData.title,
+          p1Claim: caseData.p1Claim,
+          p2Defense: caseData.p2Defense
+        })
+      });
+      if (!res.ok) throw new Error('Bad status');
+      const data = await res.json();
+      if (typeof data.p1Score !== 'number' || !data.reasoning || !data.punishment) {
+        throw new Error('Invalid verdict payload');
+      }
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function issueVerdict() {
     if (!isDefendantSession) {
       alert(`الدفاع خاص بالطرف التاني (${caseData.p2Name}) فقط.`);
@@ -956,14 +983,17 @@
     playGavelSound();
     setTimeout(playGavelSound, 450);
 
-    setTimeout(() => {
+    Promise.all([
+      requestAIVerdict().catch(() => null),
+      new Promise(resolve => setTimeout(resolve, 1600))
+    ]).then(([aiVerdict]) => {
       gavelModal.classList.remove('active');
-      const generatedVerdict = computeVerdictObject();
+      const generatedVerdict = aiVerdict || computeVerdictObject();
       caseData.verdict = generatedVerdict;
       updatePartyRecords(generatedVerdict);
       renderVerdictFromData(generatedVerdict);
       showScreen('screen-verdict');
-    }, 1600);
+    });
   }
 
   function evaluateArgumentStrength(text) {
